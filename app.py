@@ -4,12 +4,11 @@ import mysql.connector
 import os
 from dotenv import load_dotenv
 
-app = Flask(__name__)
-
 load_dotenv()
 
+app = Flask(__name__)
 
-# MySQL Database Connection
+
 def get_db_connection():
     connection = mysql.connector.connect(
         host=os.getenv("DB_HOST"),
@@ -20,15 +19,14 @@ def get_db_connection():
     return connection
 
 
-# Home Page
 @app.route("/")
 def home():
 
     connection = get_db_connection()
     cursor = connection.cursor()
 
-    # Get buildings and their unit counts
-    building_query = """
+    # Get buildings
+    cursor.execute("""
         SELECT b.building_id, b.building_name, b.address,
                b.total_floors, COUNT(u.unit_id)
         FROM buildings b
@@ -36,32 +34,23 @@ def home():
         GROUP BY b.building_id, b.building_name,
                  b.address, b.total_floors
         ORDER BY b.building_id DESC
-    """
-
-    cursor.execute(building_query)
+    """)
     buildings = cursor.fetchall()
 
-    # Get all units
-    unit_query = """
-        SELECT unit_id, building_id, unit_number,
-               floor_number, resident_name, normal_usage
-        FROM units
-        ORDER BY unit_id DESC
-    """
-
-    cursor.execute(unit_query)
+    # Get units
+    cursor.execute("SELECT * FROM units ORDER BY unit_id DESC")
     units = cursor.fetchall()
 
-    # Get all meters
-    meter_query = """
-        SELECT meter_id, unit_id, meter_number,
-               installation_date, meter_status, reading_schedule
-        FROM meters
-        ORDER BY meter_id DESC
-    """
-
-    cursor.execute(meter_query)
+    # Get meters
+    cursor.execute("SELECT * FROM meters ORDER BY meter_id DESC")
     meters = cursor.fetchall()
+
+    # Get water readings
+    cursor.execute("""
+        SELECT * FROM readings
+        ORDER BY reading_id DESC
+    """)
+    readings = cursor.fetchall()
 
     cursor.close()
     connection.close()
@@ -70,11 +59,11 @@ def home():
         "index.html",
         buildings=buildings,
         units=units,
-        meters=meters
+        meters=meters,
+        readings=readings
     )
 
 
-# Add Building
 @app.route("/add-building", methods=["POST"])
 def add_building():
 
@@ -100,7 +89,6 @@ def add_building():
     return redirect(url_for("home"))
 
 
-# Add Unit
 @app.route("/add-unit", methods=["POST"])
 def add_unit():
 
@@ -134,7 +122,6 @@ def add_unit():
     return redirect(url_for("home"))
 
 
-# Add Meter
 @app.route("/add-meter", methods=["POST"])
 def add_meter():
 
@@ -168,19 +155,52 @@ def add_meter():
     return redirect(url_for("home"))
 
 
-# Test Database Connection
+@app.route("/add-reading", methods=["POST"])
+def add_reading():
+
+    meter_id = request.form["readingMeter"]
+    reading_value = request.form["readingValue"]
+    reading_date = request.form["readingDate"]
+    reading_type = request.form["readingType"]
+    notes = request.form["readingNotes"]
+
+    connection = get_db_connection()
+    cursor = connection.cursor()
+
+    query = """
+        INSERT INTO readings
+        (meter_id, reading_value, reading_date,
+         reading_type, notes)
+        VALUES (%s, %s, %s, %s, %s)
+    """
+
+    cursor.execute(
+        query,
+        (meter_id, reading_value, reading_date,
+         reading_type, notes)
+    )
+
+    connection.commit()
+
+    cursor.close()
+    connection.close()
+
+    return redirect(url_for("home"))
+
+
 @app.route("/test-db")
 def test_db():
 
-    try:
-        connection = get_db_connection()
+    connection = get_db_connection()
+    cursor = connection.cursor()
 
-        if connection.is_connected():
-            connection.close()
-            return "AquaMonitor database connected successfully!"
+    cursor.execute("SELECT DATABASE()")
+    result = cursor.fetchone()
 
-    except mysql.connector.Error as error:
-        return f"Database connection failed: {error}"
+    cursor.close()
+    connection.close()
+
+    return f"Connected to database: {result[0]}"
 
 
 if __name__ == "__main__":
