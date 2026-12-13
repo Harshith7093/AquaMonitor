@@ -6,7 +6,6 @@ from dotenv import load_dotenv
 
 app = Flask(__name__)
 
-# Load environment variables
 load_dotenv()
 
 
@@ -18,20 +17,20 @@ def get_db_connection():
         password=os.getenv("DB_PASSWORD"),
         database=os.getenv("DB_NAME")
     )
-
     return connection
 
 
-# Home Page - Display Buildings
+# Home Page
 @app.route("/")
 def home():
 
     connection = get_db_connection()
     cursor = connection.cursor()
 
-    query = """
+    # Get buildings and their unit counts
+    building_query = """
         SELECT b.building_id, b.building_name, b.address,
-               b.total_floors, COUNT(u.unit_id) AS total_units
+               b.total_floors, COUNT(u.unit_id)
         FROM buildings b
         LEFT JOIN units u ON b.building_id = u.building_id
         GROUP BY b.building_id, b.building_name,
@@ -39,13 +38,28 @@ def home():
         ORDER BY b.building_id DESC
     """
 
-    cursor.execute(query)
+    cursor.execute(building_query)
     buildings = cursor.fetchall()
+
+    # Get all units
+    unit_query = """
+        SELECT unit_id, building_id, unit_number,
+               floor_number, resident_name, normal_usage
+        FROM units
+        ORDER BY unit_id DESC
+    """
+
+    cursor.execute(unit_query)
+    units = cursor.fetchall()
 
     cursor.close()
     connection.close()
 
-    return render_template("index.html", buildings=buildings)
+    return render_template(
+        "index.html",
+        buildings=buildings,
+        units=units
+    )
 
 
 # Add Building
@@ -66,6 +80,39 @@ def add_building():
     """
 
     cursor.execute(query, (name, address, floors))
+    connection.commit()
+
+    cursor.close()
+    connection.close()
+
+    return redirect(url_for("home"))
+
+
+# Add Unit
+@app.route("/add-unit", methods=["POST"])
+def add_unit():
+
+    building_id = request.form["unitBuilding"]
+    unit_number = request.form["unitNumber"]
+    floor_number = request.form["unitFloor"]
+    resident_name = request.form["residentName"]
+    normal_usage = request.form["normalUsage"]
+
+    connection = get_db_connection()
+    cursor = connection.cursor()
+
+    query = """
+        INSERT INTO units
+        (building_id, unit_number, floor_number,
+         resident_name, normal_usage)
+        VALUES (%s, %s, %s, %s, %s)
+    """
+
+    cursor.execute(
+        query,
+        (building_id, unit_number, floor_number,
+         resident_name, normal_usage)
+    )
 
     connection.commit()
 
