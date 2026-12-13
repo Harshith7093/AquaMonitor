@@ -67,6 +67,13 @@ def home():
     """)
     threshold = cursor.fetchone()[0]
 
+    # Get maintenance tickets
+    cursor.execute("""
+        SELECT * FROM tickets
+        ORDER BY ticket_id DESC
+    """)
+    tickets = cursor.fetchall()
+
     cursor.close()
     connection.close()
 
@@ -77,7 +84,8 @@ def home():
         meters=meters,
         readings=readings,
         leak_alerts=leak_alerts,
-        threshold=threshold
+        threshold=threshold,
+        tickets=tickets
     )
 
 
@@ -91,15 +99,13 @@ def add_building():
     connection = get_db_connection()
     cursor = connection.cursor()
 
-    query = """
+    cursor.execute("""
         INSERT INTO buildings
         (building_name, address, total_floors)
         VALUES (%s, %s, %s)
-    """
+    """, (name, address, floors))
 
-    cursor.execute(query, (name, address, floors))
     connection.commit()
-
     cursor.close()
     connection.close()
 
@@ -118,21 +124,17 @@ def add_unit():
     connection = get_db_connection()
     cursor = connection.cursor()
 
-    query = """
+    cursor.execute("""
         INSERT INTO units
         (building_id, unit_number, floor_number,
          resident_name, normal_usage)
         VALUES (%s, %s, %s, %s, %s)
-    """
-
-    cursor.execute(
-        query,
-        (building_id, unit_number, floor_number,
-         resident_name, normal_usage)
-    )
+    """, (
+        building_id, unit_number, floor_number,
+        resident_name, normal_usage
+    ))
 
     connection.commit()
-
     cursor.close()
     connection.close()
 
@@ -151,21 +153,17 @@ def add_meter():
     connection = get_db_connection()
     cursor = connection.cursor()
 
-    query = """
+    cursor.execute("""
         INSERT INTO meters
         (unit_id, meter_number, installation_date,
          meter_status, reading_schedule)
         VALUES (%s, %s, %s, %s, %s)
-    """
-
-    cursor.execute(
-        query,
-        (unit_id, meter_number, installation_date,
-         meter_status, reading_schedule)
-    )
+    """, (
+        unit_id, meter_number, installation_date,
+        meter_status, reading_schedule
+    ))
 
     connection.commit()
-
     cursor.close()
     connection.close()
 
@@ -197,7 +195,7 @@ def add_reading():
 
     reading_id = cursor.lastrowid
 
-    # Get normal usage and saved threshold
+    # Get normal usage
     cursor.execute("""
         SELECT u.normal_usage
         FROM meters m
@@ -207,6 +205,7 @@ def add_reading():
 
     result = cursor.fetchone()
 
+    # Get saved threshold percentage
     cursor.execute("""
         SELECT threshold_percentage
         FROM settings
@@ -215,7 +214,7 @@ def add_reading():
 
     threshold = float(cursor.fetchone()[0])
 
-    # Calculate maximum allowed usage
+    # Check water usage
     if result:
         normal_usage = float(result[0])
 
@@ -223,7 +222,6 @@ def add_reading():
             normal_usage * threshold / 100
         )
 
-        # Create alert if usage exceeds allowed usage
         if reading_value > allowed_usage:
 
             alert_message = (
@@ -241,7 +239,6 @@ def add_reading():
             """, (meter_id, reading_id, alert_message))
 
     connection.commit()
-
     cursor.close()
     connection.close()
 
@@ -265,7 +262,66 @@ def update_threshold():
     """, (threshold,))
 
     connection.commit()
+    cursor.close()
+    connection.close()
 
+    return redirect(url_for("home"))
+
+
+# TICKET MANAGEMENT
+
+@app.route("/add-ticket", methods=["POST"])
+def add_ticket():
+
+    meter_id = request.form["ticketMeter"]
+    issue_description = request.form["issueDescription"]
+    priority = request.form["ticketPriority"]
+    assigned_staff = request.form["assignedStaff"]
+
+    connection = get_db_connection()
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        INSERT INTO tickets
+        (meter_id, issue_description, priority,
+         assigned_staff, ticket_status)
+        VALUES (%s, %s, %s, %s, %s)
+    """, (
+        meter_id,
+        issue_description,
+        priority,
+        assigned_staff,
+        "Open"
+    ))
+
+    connection.commit()
+    cursor.close()
+    connection.close()
+
+    return redirect(url_for("home"))
+
+
+@app.route("/update-ticket/<int:ticket_id>", methods=["POST"])
+def update_ticket(ticket_id):
+
+    status = request.form["ticketStatus"]
+    resolution_notes = request.form["resolutionNotes"]
+
+    connection = get_db_connection()
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        UPDATE tickets
+        SET ticket_status = %s,
+            resolution_notes = %s
+        WHERE ticket_id = %s
+    """, (
+        status,
+        resolution_notes,
+        ticket_id
+    ))
+
+    connection.commit()
     cursor.close()
     connection.close()
 

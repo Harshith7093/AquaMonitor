@@ -512,52 +512,118 @@
 
             <h2>Complaint and Ticket Management</h2>
 
-            <form id="ticketForm">
+            <form id="ticketForm"
+      action="{{ url_for('add_ticket') }}"
+      method="POST">
 
-                <label>Select Meter</label>
-                <select id="ticketMeter" required>
-                    <option value="">Select Meter</option>
-                </select>
+    <label>Select Meter</label>
+    <select id="ticketMeter" name="ticketMeter" required>
+        <option value="">Select Meter</option>
 
-                <label>Issue Description</label>
-                <textarea id="issueDescription" required
-                          placeholder="Describe the problem"></textarea>
+        {% for meter in meters %}
+            <option value="{{ meter[0] }}">
+                {{ meter[2] }}
+            </option>
+        {% endfor %}
+    </select>
 
-                <label>Priority</label>
-                <select id="ticketPriority">
-                    <option value="Low">Low</option>
-                    <option value="Medium">Medium</option>
-                    <option value="High">High</option>
-                </select>
+    <label>Issue Description</label>
+    <textarea id="issueDescription"
+              name="issueDescription"
+              required></textarea>
 
-                <label>Assign Staff</label>
-                <input type="text" id="assignedStaff" placeholder="Staff name">
+    <label>Priority</label>
+    <select id="ticketPriority" name="ticketPriority" required>
+        <option value="Low">Low</option>
+        <option value="Medium" selected>Medium</option>
+        <option value="High">High</option>
+    </select>
 
-                <button type="submit">Create Ticket</button>
+    <label>Assigned Staff</label>
+    <input type="text"
+           id="assignedStaff"
+           name="assignedStaff"
+           placeholder="Enter staff name"
+           required>
 
-            </form>
+    <button type="submit">Create Ticket</button>
+
+</form>
 
             <h3>Active Tickets</h3>
 
             <table>
-                <thead>
-                    <tr>
-                        <th>Ticket ID</th>
-                        <th>Meter Number</th>
-                        <th>Issue</th>
-                        <th>Priority</th>
-                        <th>Assigned Staff</th>
-                        <th>Status</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
+                <table>
+    <thead>
+        <tr>
+            <th>Ticket ID</th>
+            <th>Meter Number</th>
+            <th>Issue Description</th>
+            <th>Priority</th>
+            <th>Assigned Staff</th>
+            <th>Status</th>
+            <th>Resolution Notes</th>
+            <th>Update</th>
+        </tr>
+    </thead>
 
-                <tbody id="ticketTable">
-                    <tr>
-                        <td colspan="7">No tickets available.</td>
-                    </tr>
-                </tbody>
-            </table>
+    <tbody id="ticketTable">
+
+        {% if tickets %}
+            {% for ticket in tickets %}
+            <tr>
+                <td>{{ ticket[0] }}</td>
+
+                <td>
+                    {% for meter in meters %}
+                        {% if meter[0] == ticket[1] %}
+                            {{ meter[2] }}
+                        {% endif %}
+                    {% endfor %}
+                </td>
+
+                <td>{{ ticket[2] }}</td>
+                <td>{{ ticket[3] }}</td>
+                <td>{{ ticket[4] }}</td>
+
+                <td colspan="3">
+                    <form action="{{ url_for('update_ticket', ticket_id=ticket[0]) }}"
+                          method="POST">
+
+                        <select name="ticketStatus" required>
+                            <option value="Open"
+                                {% if ticket[5] == 'Open' %}selected{% endif %}>
+                                Open
+                            </option>
+
+                            <option value="In Progress"
+                                {% if ticket[5] == 'In Progress' %}selected{% endif %}>
+                                In Progress
+                            </option>
+
+                            <option value="Resolved"
+                                {% if ticket[5] == 'Resolved' %}selected{% endif %}>
+                                Resolved
+                            </option>
+                        </select>
+
+                        <textarea name="resolutionNotes"
+                                  placeholder="Enter resolution notes">{{ ticket[7] or '' }}</textarea>
+
+                        <button type="submit">Update Ticket</button>
+
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        {% else %}
+            <tr>
+                <td colspan="8">No tickets created yet.</td>
+            </tr>
+        {% endif %}
+
+    </tbody>
+</table>
 
         </section>
 
