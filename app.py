@@ -188,6 +188,24 @@ def add_building():
 
     return redirect(url_for("home"))
 
+#delete building route
+@app.route("/delete-building/<int:building_id>", methods=["POST"])
+def delete_building(building_id):
+
+    connection = get_db_connection()
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        DELETE FROM buildings
+        WHERE building_id = %s
+    """, (building_id,))
+
+    connection.commit()
+
+    cursor.close()
+    connection.close()
+
+    return redirect(url_for("home"))
 
 @app.route("/add-unit", methods=["POST"])
 def add_unit():
@@ -217,6 +235,24 @@ def add_unit():
 
     return redirect(url_for("home"))
 
+#delete unit route
+@app.route("/delete-unit/<int:unit_id>", methods=["POST"])
+def delete_unit(unit_id):
+
+    connection = get_db_connection()
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        DELETE FROM units
+        WHERE unit_id = %s
+    """, (unit_id,))
+
+    connection.commit()
+
+    cursor.close()
+    connection.close()
+
+    return redirect(url_for("home"))
 
 @app.route("/add-meter", methods=["POST"])
 def add_meter():
@@ -246,6 +282,24 @@ def add_meter():
 
     return redirect(url_for("home"))
 
+#delete meter route
+@app.route("/delete-meter/<int:meter_id>", methods=["POST"])
+def delete_meter(meter_id):
+
+    connection = get_db_connection()
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        DELETE FROM meters
+        WHERE meter_id = %s
+    """, (meter_id,))
+
+    connection.commit()
+
+    cursor.close()
+    connection.close()
+
+    return redirect(url_for("home"))
 
 @app.route("/add-reading", methods=["POST"])
 def add_reading():
@@ -321,6 +375,50 @@ def add_reading():
 
     return redirect(url_for("home"))
 
+#delete reading route
+@app.route("/delete-reading/<int:reading_id>", methods=["POST"])
+def delete_reading(reading_id):
+
+    connection = get_db_connection()
+    cursor = connection.cursor()
+
+    # Delete leak alerts linked to this reading
+    cursor.execute("""
+        DELETE FROM leak_alerts
+        WHERE reading_id = %s
+    """, (reading_id,))
+
+    # Delete the selected reading
+    cursor.execute("""
+        DELETE FROM readings
+        WHERE reading_id = %s
+    """, (reading_id,))
+
+    connection.commit()
+
+    cursor.close()
+    connection.close()
+
+    return redirect(url_for("home"))
+
+#delete alert route
+@app.route("/delete-alert/<int:alert_id>", methods=["POST"])
+def delete_alert(alert_id):
+
+    connection = get_db_connection()
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        DELETE FROM leak_alerts
+        WHERE alert_id = %s
+    """, (alert_id,))
+
+    connection.commit()
+
+    cursor.close()
+    connection.close()
+
+    return redirect(url_for("home"))
 
 @app.route("/update-threshold", methods=["POST"])
 def update_threshold():
@@ -404,6 +502,24 @@ def update_ticket(ticket_id):
 
     return redirect(url_for("home"))
 
+#delete ticket route
+@app.route("/delete-ticket/<int:ticket_id>", methods=["POST"])
+def delete_ticket(ticket_id):
+
+    connection = get_db_connection()
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        DELETE FROM tickets
+        WHERE ticket_id = %s
+    """, (ticket_id,))
+
+    connection.commit()
+
+    cursor.close()
+    connection.close()
+
+    return redirect(url_for("home"))
 
 @app.route("/test-db")
 def test_db():

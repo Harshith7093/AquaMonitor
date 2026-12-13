@@ -118,162 +118,185 @@
 
 
         <!-- BUILDING MANAGEMENT -->
-        <section id="buildings">
+        
+<section id="buildings">
 
-            <h2>Building Management</h2>
+    <h2>Building Management</h2>
 
-            <form id="buildingForm"
-                  action="{{ url_for('add_building') }}"
-                  method="POST">
+    <form id="buildingForm"
+          action="{{ url_for('add_building') }}"
+          method="POST">
 
-                <label>Building Name</label>
-                <input type="text"
-                       id="buildingName"
-                       name="buildingName"
-                       required>
+        <label>Building Name</label>
+        <input type="text"
+               id="buildingName"
+               name="buildingName"
+               required>
 
-                <label>Address</label>
-                <input type="text"
-                       id="buildingAddress"
-                       name="buildingAddress"
-                       required>
+        <label>Address</label>
+        <input type="text"
+               id="buildingAddress"
+               name="buildingAddress"
+               required>
 
-                <label>Number of Floors</label>
-                <input type="number"
-                       id="buildingFloors"
-                       name="buildingFloors"
-                       min="0"
-                       required>
+        <label>Number of Floors</label>
+        <input type="number"
+               id="buildingFloors"
+               name="buildingFloors"
+               min="0"
+               required>
 
-                <button type="submit">Add Building</button>
+        <button type="submit">Add Building</button>
 
-            </form>
+    </form>
 
-            <h3>Building List</h3>
+    <h3>Building List</h3>
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Building Name</th>
-                        <th>Address</th>
-                        <th>Floors</th>
-                        <th>Total Units</th>
-                    </tr>
-                </thead>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Building Name</th>
+                <th>Address</th>
+                <th>Floors</th>
+                <th>Total Units</th>
+                <th>Action</th>
+            </tr>
+        </thead>
 
-                
-<tbody id="buildingTable">
+        <tbody id="buildingTable">
 
-    {% if buildings %}
-        {% for building in buildings %}
-        <tr>
-            <td>{{ building[0] }}</td>
-            <td>{{ building[1] }}</td>
-            <td>{{ building[2] }}</td>
-            <td>{{ building[3] }}</td>
-            <td>{{ building[4] }}</td>
-        </tr>
-        {% endfor %}
-    {% else %}
-        <tr>
-            <td colspan="5">No buildings added yet.</td>
-        </tr>
-    {% endif %}
+            {% if buildings %}
+                {% for building in buildings %}
+                <tr>
+                    <td>{{ building[0] }}</td>
+                    <td>{{ building[1] }}</td>
+                    <td>{{ building[2] }}</td>
+                    <td>{{ building[3] }}</td>
+                    <td>{{ building[4] }}</td>
 
-</tbody>
+                    <td>
+                        <form action="{{ url_for('delete_building', building_id=building[0]) }}"
+                              method="POST"
+                              onsubmit="return confirm('Are you sure you want to delete this building and all its related records?');">
 
-            </table>
+                            <button type="submit">Delete</button>
 
-        </section>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr>
+                    <td colspan="6">No buildings added yet.</td>
+                </tr>
+            {% endif %}
+
+        </tbody>
+    </table>
+
+</section>
+
 
 
         <!-- UNIT MANAGEMENT -->
-        <section id="units">
+        
+<section id="units">
 
-            <h2>Unit Management</h2>
+    <h2>Unit Management</h2>
 
-            
-<form id="unitForm" action="{{ url_for('add_unit') }}" method="POST">
+    <form id="unitForm" action="{{ url_for('add_unit') }}" method="POST">
 
-    <label>Select Building</label>
-    <select id="unitBuilding" name="unitBuilding" required>
-        <option value="">Select Building</option>
+        <label>Select Building</label>
+        <select id="unitBuilding" name="unitBuilding" required>
+            <option value="">Select Building</option>
 
-        {% for building in buildings %}
-            <option value="{{ building[0] }}">
-                {{ building[1] }}
-            </option>
-        {% endfor %}
-    </select>
+            {% for building in buildings %}
+                <option value="{{ building[0] }}">
+                    {{ building[1] }}
+                </option>
+            {% endfor %}
+        </select>
 
-    <label>Unit Number</label>
-    <input type="text" id="unitNumber" name="unitNumber" required>
+        <label>Unit Number</label>
+        <input type="text" id="unitNumber" name="unitNumber" required>
 
-    <label>Floor Number</label>
-    <input type="number" id="unitFloor" name="unitFloor" min="0" required>
+        <label>Floor Number</label>
+        <input type="number" id="unitFloor" name="unitFloor" min="0" required>
 
-    <label>Resident Name</label>
-    <input type="text" id="residentName" name="residentName" required>
+        <label>Resident Name</label>
+        <input type="text" id="residentName" name="residentName" required>
 
-    <label>Normal Daily Water Usage (Litres)</label>
-    <input type="number" id="normalUsage" name="normalUsage" min="0" step="0.01" required>
+        <label>Normal Daily Water Usage (Litres)</label>
+        <input type="number" id="normalUsage" name="normalUsage" min="0" step="0.01" required>
 
-    <button type="submit">Add Unit</button>
+        <button type="submit">Add Unit</button>
 
-</form>
+    </form>
 
+    <h3>Unit List</h3>
 
-            <h3>Unit List</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Unit ID</th>
+                <th>Building</th>
+                <th>Unit Number</th>
+                <th>Floor</th>
+                <th>Resident</th>
+                <th>Normal Usage</th>
+                <th>Action</th>
+            </tr>
+        </thead>
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>Unit ID</th>
-                        <th>Building</th>
-                        <th>Unit Number</th>
-                        <th>Floor</th>
-                        <th>Resident</th>
-                        <th>Normal Usage</th>
-                    </tr>
-                </thead>
+        <tbody id="unitTable">
 
-                
-<tbody id="unitTable">
+            {% if units %}
+                {% for unit in units %}
+                <tr>
+                    <td>{{ unit[0] }}</td>
 
-    {% if units %}
-        {% for unit in units %}
-        <tr>
-            <td>{{ unit[0] }}</td>
-            <td>
-                {% for building in buildings %}
-                    {% if building[0] == unit[1] %}
-                        {{ building[1] }}
-                    {% endif %}
+                    <td>
+                        {% for building in buildings %}
+                            {% if building[0] == unit[1] %}
+                                {{ building[1] }}
+                            {% endif %}
+                        {% endfor %}
+                    </td>
+
+                    <td>{{ unit[2] }}</td>
+                    <td>{{ unit[3] }}</td>
+                    <td>{{ unit[4] }}</td>
+                    <td>{{ unit[5] }}</td>
+
+                    <td>
+                        <form action="{{ url_for('delete_unit', unit_id=unit[0]) }}"
+                              method="POST"
+                              onsubmit="return confirm('Are you sure you want to delete this unit and its related records?');">
+
+                            <button type="submit">Delete</button>
+
+                        </form>
+                    </td>
+                </tr>
                 {% endfor %}
-            </td>
-            <td>{{ unit[2] }}</td>
-            <td>{{ unit[3] }}</td>
-            <td>{{ unit[4] }}</td>
-            <td>{{ unit[5] }}</td>
-        </tr>
-        {% endfor %}
-    {% else %}
-        <tr>
-            <td colspan="6">No units added yet.</td>
-        </tr>
-    {% endif %}
+            {% else %}
+                <tr>
+                    <td colspan="7">No units added yet.</td>
+                </tr>
+            {% endif %}
 
-</tbody>
+        </tbody>
+    </table>
 
-            </table>
+</section>
 
-        </section>
 
 
         <!-- METER MANAGEMENT -->
         
 <!-- METER MANAGEMENT -->
+
 <section id="meters">
 
     <h2>Water Meter Management</h2>
@@ -326,6 +349,7 @@
                 <th>Installation Date</th>
                 <th>Status</th>
                 <th>Schedule</th>
+                <th>Action</th>
             </tr>
         </thead>
 
@@ -335,6 +359,7 @@
                 {% for meter in meters %}
                 <tr>
                     <td>{{ meter[0] }}</td>
+
                     <td>
                         {% for unit in units %}
                             {% if unit[0] == meter[1] %}
@@ -342,15 +367,26 @@
                             {% endif %}
                         {% endfor %}
                     </td>
+
                     <td>{{ meter[2] }}</td>
                     <td>{{ meter[3] }}</td>
                     <td>{{ meter[4] }}</td>
                     <td>{{ meter[5] }}</td>
+
+                    <td>
+                        <form action="{{ url_for('delete_meter', meter_id=meter[0]) }}"
+                              method="POST"
+                              onsubmit="return confirm('Are you sure you want to delete this meter and all its related records?');">
+
+                            <button type="submit">Delete</button>
+
+                        </form>
+                    </td>
                 </tr>
                 {% endfor %}
             {% else %}
                 <tr>
-                    <td colspan="6">No meters registered yet.</td>
+                    <td colspan="7">No meters registered yet.</td>
                 </tr>
             {% endif %}
 
@@ -361,151 +397,167 @@
 
 
 
+
         <!-- WATER READINGS -->
-        <section id="readings">
+        
+<section id="readings">
 
-            <h2>Water Reading Management</h2>
+    <h2>Water Reading Management</h2>
 
-            <form id="readingForm"
-      action="{{ url_for('add_reading') }}"
-      method="POST">
+    <form id="readingForm"
+          action="{{ url_for('add_reading') }}"
+          method="POST">
 
-    <label>Select Meter</label>
-    <select id="readingMeter" name="readingMeter" required>
-        <option value="">Select Meter</option>
+        <label>Select Meter</label>
+        <select id="readingMeter" name="readingMeter" required>
+            <option value="">Select Meter</option>
 
-        {% for meter in meters %}
-            <option value="{{ meter[0] }}">
-                {{ meter[2] }}
-            </option>
-        {% endfor %}
-    </select>
+            {% for meter in meters %}
+                <option value="{{ meter[0] }}">
+                    {{ meter[2] }}
+                </option>
+            {% endfor %}
+        </select>
 
-    <label>Reading Value (Litres)</label>
-    <input type="number"
-           id="readingValue"
-           name="readingValue"
-           min="0"
-           step="0.01"
-           required>
+        <label>Reading Value (Litres)</label>
+        <input type="number"
+               id="readingValue"
+               name="readingValue"
+               min="0"
+               step="0.01"
+               required>
 
-    <label>Reading Date</label>
-    <input type="date"
-           id="readingDate"
-           name="readingDate"
-           required>
+        <label>Reading Date</label>
+        <input type="date"
+               id="readingDate"
+               name="readingDate"
+               required>
 
-    <label>Reading Type</label>
-    <select id="readingType" name="readingType" required>
-        <option value="Manual">Manual</option>
-        <option value="Automatic">Automatic</option>
-    </select>
+        <label>Reading Type</label>
+        <select id="readingType" name="readingType" required>
+            <option value="Manual">Manual</option>
+            <option value="Automatic">Automatic</option>
+        </select>
 
-    <label>Notes</label>
-    <textarea id="readingNotes"
-              name="readingNotes"></textarea>
+        <label>Notes</label>
+        <textarea id="readingNotes"
+                  name="readingNotes"></textarea>
 
-    <button type="submit">Add Reading</button>
+        <button type="submit">Add Reading</button>
 
-</form>
+    </form>
 
-            <h3>Reading History</h3>
+    <h3>Reading History</h3>
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>Reading ID</th>
-                        <th>Meter Number</th>
-                        <th>Reading Value</th>
-                        <th>Reading Date</th>
-                        <th>Reading Type</th>
-                        <th>Notes</th>
-                    </tr>
-                </thead>
+    <table>
+        <thead>
+            <tr>
+                <th>Reading ID</th>
+                <th>Meter Number</th>
+                <th>Reading Value</th>
+                <th>Reading Date</th>
+                <th>Reading Type</th>
+                <th>Notes</th>
+                <th>Action</th>
+            </tr>
+        </thead>
 
-                <tbody id="readingTable">
+        <tbody id="readingTable">
 
-    {% if readings %}
-        {% for reading in readings %}
-        <tr>
-            <td>{{ reading[0] }}</td>
+            {% if readings %}
+                {% for reading in readings %}
+                <tr>
+                    <td>{{ reading[0] }}</td>
 
-            <td>
-                {% for meter in meters %}
-                    {% if meter[0] == reading[1] %}
-                        {{ meter[2] }}
-                    {% endif %}
+                    <td>
+                        {% for meter in meters %}
+                            {% if meter[0] == reading[1] %}
+                                {{ meter[2] }}
+                            {% endif %}
+                        {% endfor %}
+                    </td>
+
+                    <td>{{ reading[2] }}</td>
+                    <td>{{ reading[3] }}</td>
+                    <td>{{ reading[4] }}</td>
+                    <td>{{ reading[5] }}</td>
+
+                    <td>
+                        <form action="{{ url_for('delete_reading', reading_id=reading[0]) }}"
+                              method="POST"
+                              onsubmit="return confirm('Are you sure you want to delete this reading and its associated leak alert?');">
+
+                            <button type="submit">Delete</button>
+
+                        </form>
+                    </td>
+                </tr>
                 {% endfor %}
-            </td>
+            {% else %}
+                <tr>
+                    <td colspan="7">No readings added yet.</td>
+                </tr>
+            {% endif %}
 
-            <td>{{ reading[2] }}</td>
-            <td>{{ reading[3] }}</td>
-            <td>{{ reading[4] }}</td>
-            <td>{{ reading[5] }}</td>
-        </tr>
-        {% endfor %}
-    {% else %}
-        <tr>
-            <td colspan="6">No readings added yet.</td>
-        </tr>
-    {% endif %}
+        </tbody>
+    </table>
 
-</tbody>
-            </table>
+</section>
 
-        </section>
 
 
         <!-- LEAK DETECTION -->
-        <section id="leaks">
+        
+<section id="leaks">
 
-            <h2>Leak Detection and Alerts</h2>
+    <h2>Leak Detection and Alerts</h2>
 
-            <p>
-                Identify unusual water consumption by comparing
-                actual usage with normal daily consumption.
-            </p>
+    <p>
+        Identify unusual water consumption by comparing
+        actual usage with normal daily consumption.
+    </p>
 
-            <form id="thresholdForm"
-      action="{{ url_for('update_threshold') }}"
-      method="POST">
+    <form id="thresholdForm"
+          action="{{ url_for('update_threshold') }}"
+          method="POST">
 
-    <label>Leak Detection Threshold (%)</label>
+        <label>Leak Detection Threshold (%)</label>
 
-    <input type="number"
-           id="thresholdValue"
-           name="thresholdValue"
-           value="{{ threshold }}"
-           min="1"
-           max="500"
-           step="0.01"
-           required>
+        <input type="number"
+               id="thresholdValue"
+               name="thresholdValue"
+               value="{{ threshold }}"
+               min="1"
+               max="500"
+               step="0.01"
+               required>
 
-    <button type="submit">Update Threshold</button>
+        <button type="submit">Update Threshold</button>
 
-</form>
+    </form>
 
-            <h3>Leak Alerts</h3>
+    <h3>Leak Alerts</h3>
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>Alert ID</th>
-                        <th>Meter Number</th>
-                        <th>Unit</th>
-                        <th>Consumption</th>
-                        <th>Normal Usage</th>
-                        <th>Alert Date</th>
-                        <th>Severity</th>
-                    </tr>
-                </thead>
+    <table>
+        <thead>
+    <tr>
+        <th>Alert ID</th>
+        <th>Meter Number</th>
+        <th>Unit</th>
+        <th>Alert Message</th>
+        <th>Alert Date</th>
+        <th>Status</th>
+        <th>Action</th>
+    </tr>
+</thead>
 
-               <tbody id="leakTable">
+        <tbody id="leakTable">
 
     {% if leak_alerts %}
         {% for alert in leak_alerts %}
         <tr>
             <td>{{ alert[0] }}</td>
+
             <td>
                 {% for meter in meters %}
                     {% if meter[0] == alert[1] %}
@@ -513,143 +565,168 @@
                     {% endif %}
                 {% endfor %}
             </td>
+
             <td>{{ alert[2] }}</td>
             <td>{{ alert[3] }}</td>
             <td>{{ alert[4] }}</td>
             <td>{{ alert[5] }}</td>
+
+            <td>
+                <form action="{{ url_for('delete_alert', alert_id=alert[0]) }}"
+                      method="POST"
+                      onsubmit="return confirm('Are you sure you want to delete this leak alert?');">
+
+                    <button type="submit">Delete</button>
+
+                </form>
+            </td>
         </tr>
         {% endfor %}
     {% else %}
         <tr>
-            <td colspan="6">No leak alerts detected.</td>
+            <td colspan="7">No leak alerts detected.</td>
         </tr>
     {% endif %}
 
 </tbody>
-            </table>
+    </table>
 
-        </section>
+</section>
+
 
 
         <!-- TICKET MANAGEMENT -->
-        <section id="tickets">
+        
+<section id="tickets">
 
-            <h2>Complaint and Ticket Management</h2>
+    <h2>Complaint and Ticket Management</h2>
 
-            <form id="ticketForm"
-      action="{{ url_for('add_ticket') }}"
-      method="POST">
+    <form id="ticketForm"
+          action="{{ url_for('add_ticket') }}"
+          method="POST">
 
-    <label>Select Meter</label>
-    <select id="ticketMeter" name="ticketMeter" required>
-        <option value="">Select Meter</option>
+        <label>Select Meter</label>
+        <select id="ticketMeter" name="ticketMeter" required>
+            <option value="">Select Meter</option>
 
-        {% for meter in meters %}
-            <option value="{{ meter[0] }}">
-                {{ meter[2] }}
-            </option>
-        {% endfor %}
-    </select>
-
-    <label>Issue Description</label>
-    <textarea id="issueDescription"
-              name="issueDescription"
-              required></textarea>
-
-    <label>Priority</label>
-    <select id="ticketPriority" name="ticketPriority" required>
-        <option value="Low">Low</option>
-        <option value="Medium" selected>Medium</option>
-        <option value="High">High</option>
-    </select>
-
-    <label>Assigned Staff</label>
-    <input type="text"
-           id="assignedStaff"
-           name="assignedStaff"
-           placeholder="Enter staff name"
-           required>
-
-    <button type="submit">Create Ticket</button>
-
-</form>
-
-            <h3>Active Tickets</h3>
-
-            <table>
-                <table>
-    <thead>
-        <tr>
-            <th>Ticket ID</th>
-            <th>Meter Number</th>
-            <th>Issue Description</th>
-            <th>Priority</th>
-            <th>Assigned Staff</th>
-            <th>Status</th>
-            <th>Resolution Notes</th>
-            <th>Update</th>
-        </tr>
-    </thead>
-
-    <tbody id="ticketTable">
-
-        {% if tickets %}
-            {% for ticket in tickets %}
-            <tr>
-                <td>{{ ticket[0] }}</td>
-
-                <td>
-                    {% for meter in meters %}
-                        {% if meter[0] == ticket[1] %}
-                            {{ meter[2] }}
-                        {% endif %}
-                    {% endfor %}
-                </td>
-
-                <td>{{ ticket[2] }}</td>
-                <td>{{ ticket[3] }}</td>
-                <td>{{ ticket[4] }}</td>
-
-                <td colspan="3">
-                    <form action="{{ url_for('update_ticket', ticket_id=ticket[0]) }}"
-                          method="POST">
-
-                        <select name="ticketStatus" required>
-                            <option value="Open"
-                                {% if ticket[5] == 'Open' %}selected{% endif %}>
-                                Open
-                            </option>
-
-                            <option value="In Progress"
-                                {% if ticket[5] == 'In Progress' %}selected{% endif %}>
-                                In Progress
-                            </option>
-
-                            <option value="Resolved"
-                                {% if ticket[5] == 'Resolved' %}selected{% endif %}>
-                                Resolved
-                            </option>
-                        </select>
-
-                        <textarea name="resolutionNotes"
-                                  placeholder="Enter resolution notes">{{ ticket[7] or '' }}</textarea>
-
-                        <button type="submit">Update Ticket</button>
-
-                    </form>
-                </td>
-            </tr>
+            {% for meter in meters %}
+                <option value="{{ meter[0] }}">
+                    {{ meter[2] }}
+                </option>
             {% endfor %}
-        {% else %}
+        </select>
+
+        <label>Issue Description</label>
+        <textarea id="issueDescription"
+                  name="issueDescription"
+                  required></textarea>
+
+        <label>Priority</label>
+        <select id="ticketPriority" name="ticketPriority" required>
+            <option value="Low">Low</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="High">High</option>
+        </select>
+
+        <label>Assigned Staff</label>
+        <input type="text"
+               id="assignedStaff"
+               name="assignedStaff"
+               placeholder="Enter staff name"
+               required>
+
+        <button type="submit">Create Ticket</button>
+
+    </form>
+
+    <h3>Active Tickets</h3>
+
+    <table>
+        <thead>
             <tr>
-                <td colspan="8">No tickets created yet.</td>
+                <th>Ticket ID</th>
+                <th>Meter Number</th>
+                <th>Issue Description</th>
+                <th>Priority</th>
+                <th>Assigned Staff</th>
+                <th>Status</th>
+                <th>Resolution Notes</th>
+                <th>Update</th>
+                <th>Action</th>
             </tr>
-        {% endif %}
+        </thead>
 
-    </tbody>
-</table>
+        <tbody id="ticketTable">
 
-        </section>
+            {% if tickets %}
+                {% for ticket in tickets %}
+                <tr>
+                    <td>{{ ticket[0] }}</td>
+
+                    <td>
+                        {% for meter in meters %}
+                            {% if meter[0] == ticket[1] %}
+                                {{ meter[2] }}
+                            {% endif %}
+                        {% endfor %}
+                    </td>
+
+                    <td>{{ ticket[2] }}</td>
+                    <td>{{ ticket[3] }}</td>
+                    <td>{{ ticket[4] }}</td>
+
+                    <td colspan="3">
+                        <form action="{{ url_for('update_ticket', ticket_id=ticket[0]) }}"
+                              method="POST">
+
+                            <select name="ticketStatus" required>
+                                <option value="Open"
+                                    {% if ticket[5] == 'Open' %}selected{% endif %}>
+                                    Open
+                                </option>
+
+                                <option value="In Progress"
+                                    {% if ticket[5] == 'In Progress' %}selected{% endif %}>
+                                    In Progress
+                                </option>
+
+                                <option value="Resolved"
+                                    {% if ticket[5] == 'Resolved' %}selected{% endif %}>
+                                    Resolved
+                                </option>
+                            </select>
+
+                            <textarea name="resolutionNotes"
+                                      placeholder="Enter resolution notes">{{ ticket[7] or '' }}</textarea>
+
+                            <button type="submit">Update Ticket</button>
+
+                        </form>
+                    </td>
+
+                    <td>
+                        <form action="{{ url_for('delete_ticket', ticket_id=ticket[0]) }}"
+                              method="POST"
+                              onsubmit="return confirm('Are you sure you want to delete this ticket?');">
+
+                            <button type="submit">Delete</button>
+
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+
+            {% else %}
+                <tr>
+                    <td colspan="9">No tickets created yet.</td>
+                </tr>
+            {% endif %}
+
+        </tbody>
+    </table>
+
+</section>
+
 
 
         <!-- REPORTS -->
