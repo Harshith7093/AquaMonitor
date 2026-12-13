@@ -248,63 +248,93 @@
 
 
         <!-- METER MANAGEMENT -->
-        <section id="meters">
+        
+<!-- METER MANAGEMENT -->
+<section id="meters">
 
-            <h2>Water Meter Management</h2>
+    <h2>Water Meter Management</h2>
 
-            <form id="meterForm">
+    <form id="meterForm" action="{{ url_for('add_meter') }}" method="POST">
 
-                <label>Select Unit</label>
-                <select id="meterUnit" required>
-                    <option value="">Select Unit</option>
-                </select>
+        <label>Select Unit</label>
+        <select id="meterUnit" name="meterUnit" required>
+            <option value="">Select Unit</option>
 
-                <label>Meter Number</label>
-                <input type="text" id="meterNumber" required>
+            {% for unit in units %}
+                <option value="{{ unit[0] }}">
+                    {{ unit[2] }} - {{ unit[4] }}
+                </option>
+            {% endfor %}
+        </select>
 
-                <label>Installation Date</label>
-                <input type="date" id="installationDate" required>
+        <label>Meter Number</label>
+        <input type="text" id="meterNumber" name="meterNumber" required>
 
-                <label>Meter Status</label>
-                <select id="meterStatus">
-                    <option value="Active">Active</option>
-                    <option value="Inactive">Inactive</option>
-                    <option value="Under Maintenance">Under Maintenance</option>
-                </select>
+        <label>Installation Date</label>
+        <input type="date" id="installationDate" name="installationDate" required>
 
-                <label>Reading Schedule</label>
-                <select id="readingSchedule">
-                    <option value="Daily">Daily</option>
-                    <option value="Weekly">Weekly</option>
-                    <option value="Monthly">Monthly</option>
-                </select>
+        <label>Meter Status</label>
+        <select id="meterStatus" name="meterStatus" required>
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+            <option value="Under Maintenance">Under Maintenance</option>
+        </select>
 
-                <button type="submit">Register Meter</button>
+        <label>Reading Schedule</label>
+        <select id="readingSchedule" name="readingSchedule" required>
+            <option value="Daily">Daily</option>
+            <option value="Weekly">Weekly</option>
+            <option value="Monthly">Monthly</option>
+        </select>
 
-            </form>
+        <button type="submit">Register Meter</button>
 
-            <h3>Registered Meters</h3>
+    </form>
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>Meter ID</th>
-                        <th>Unit</th>
-                        <th>Meter Number</th>
-                        <th>Installation Date</th>
-                        <th>Status</th>
-                        <th>Schedule</th>
-                    </tr>
-                </thead>
+    <h3>Registered Meters</h3>
 
-                <tbody id="meterTable">
-                    <tr>
-                        <td colspan="6">No meters registered yet.</td>
-                    </tr>
-                </tbody>
-            </table>
+    <table>
+        <thead>
+            <tr>
+                <th>Meter ID</th>
+                <th>Unit</th>
+                <th>Meter Number</th>
+                <th>Installation Date</th>
+                <th>Status</th>
+                <th>Schedule</th>
+            </tr>
+        </thead>
 
-        </section>
+        <tbody id="meterTable">
+
+            {% if meters %}
+                {% for meter in meters %}
+                <tr>
+                    <td>{{ meter[0] }}</td>
+                    <td>
+                        {% for unit in units %}
+                            {% if unit[0] == meter[1] %}
+                                {{ unit[2] }}
+                            {% endif %}
+                        {% endfor %}
+                    </td>
+                    <td>{{ meter[2] }}</td>
+                    <td>{{ meter[3] }}</td>
+                    <td>{{ meter[4] }}</td>
+                    <td>{{ meter[5] }}</td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr>
+                    <td colspan="6">No meters registered yet.</td>
+                </tr>
+            {% endif %}
+
+        </tbody>
+    </table>
+
+</section>
+
 
 
         <!-- WATER READINGS -->

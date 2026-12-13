@@ -52,13 +52,25 @@ def home():
     cursor.execute(unit_query)
     units = cursor.fetchall()
 
+    # Get all meters
+    meter_query = """
+        SELECT meter_id, unit_id, meter_number,
+               installation_date, meter_status, reading_schedule
+        FROM meters
+        ORDER BY meter_id DESC
+    """
+
+    cursor.execute(meter_query)
+    meters = cursor.fetchall()
+
     cursor.close()
     connection.close()
 
     return render_template(
         "index.html",
         buildings=buildings,
-        units=units
+        units=units,
+        meters=meters
     )
 
 
@@ -112,6 +124,40 @@ def add_unit():
         query,
         (building_id, unit_number, floor_number,
          resident_name, normal_usage)
+    )
+
+    connection.commit()
+
+    cursor.close()
+    connection.close()
+
+    return redirect(url_for("home"))
+
+
+# Add Meter
+@app.route("/add-meter", methods=["POST"])
+def add_meter():
+
+    unit_id = request.form["meterUnit"]
+    meter_number = request.form["meterNumber"]
+    installation_date = request.form["installationDate"]
+    meter_status = request.form["meterStatus"]
+    reading_schedule = request.form["readingSchedule"]
+
+    connection = get_db_connection()
+    cursor = connection.cursor()
+
+    query = """
+        INSERT INTO meters
+        (unit_id, meter_number, installation_date,
+         meter_status, reading_schedule)
+        VALUES (%s, %s, %s, %s, %s)
+    """
+
+    cursor.execute(
+        query,
+        (unit_id, meter_number, installation_date,
+         meter_status, reading_schedule)
     )
 
     connection.commit()
