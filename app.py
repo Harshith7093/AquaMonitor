@@ -52,6 +52,21 @@ def home():
     """)
     readings = cursor.fetchall()
 
+    # Get leak alerts
+    cursor.execute("""
+        SELECT * FROM leak_alerts
+        ORDER BY alert_id DESC
+    """)
+    leak_alerts = cursor.fetchall()
+
+    # Get saved threshold
+    cursor.execute("""
+        SELECT threshold_percentage
+        FROM settings
+        LIMIT 1
+    """)
+    threshold = cursor.fetchone()[0]
+
     cursor.close()
     connection.close()
 
@@ -60,7 +75,9 @@ def home():
         buildings=buildings,
         units=units,
         meters=meters,
-        readings=readings
+        readings=readings,
+        leak_alerts=leak_alerts,
+        threshold=threshold
     )
 
 
@@ -159,7 +176,7 @@ def add_meter():
 def add_reading():
 
     meter_id = request.form["readingMeter"]
-    reading_value = request.form["readingValue"]
+    reading_value = float(request.form["readingValue"])
     reading_date = request.form["readingDate"]
     reading_type = request.form["readingType"]
     notes = request.form["readingNotes"]
@@ -167,18 +184,85 @@ def add_reading():
     connection = get_db_connection()
     cursor = connection.cursor()
 
-    query = """
+    # Save water reading
+    cursor.execute("""
         INSERT INTO readings
         (meter_id, reading_value, reading_date,
          reading_type, notes)
         VALUES (%s, %s, %s, %s, %s)
-    """
+    """, (
+        meter_id, reading_value, reading_date,
+        reading_type, notes
+    ))
 
-    cursor.execute(
-        query,
-        (meter_id, reading_value, reading_date,
-         reading_type, notes)
-    )
+    reading_id = cursor.lastrowid
+
+    # Get normal usage and saved threshold
+    cursor.execute("""
+        SELECT u.normal_usage
+        FROM meters m
+        JOIN units u ON m.unit_id = u.unit_id
+        WHERE m.meter_id = %s
+    """, (meter_id,))
+
+    result = cursor.fetchone()
+
+    cursor.execute("""
+        SELECT threshold_percentage
+        FROM settings
+        LIMIT 1
+    """)
+
+    threshold = float(cursor.fetchone()[0])
+
+    # Calculate maximum allowed usage
+    if result:
+        normal_usage = float(result[0])
+
+        allowed_usage = normal_usage + (
+            normal_usage * threshold / 100
+        )
+
+        # Create alert if usage exceeds allowed usage
+        if reading_value > allowed_usage:
+
+            alert_message = (
+                "High water usage detected! Consumption: "
+                + str(reading_value)
+                + " litres. Allowed usage: "
+                + str(round(allowed_usage, 2))
+                + " litres."
+            )
+
+            cursor.execute("""
+                INSERT INTO leak_alerts
+                (meter_id, reading_id, alert_message)
+                VALUES (%s, %s, %s)
+            """, (meter_id, reading_id, alert_message))
+
+    connection.commit()
+
+    cursor.close()
+    connection.close()
+
+    return redirect(url_for("home"))
+
+
+@app.route("/update-threshold", methods=["POST"])
+def update_threshold():
+
+    threshold = float(request.form["thresholdValue"])
+
+    if threshold < 1 or threshold > 500:
+        return "Threshold must be between 1 and 500.", 400
+
+    connection = get_db_connection()
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        UPDATE settings
+        SET threshold_percentage = %s
+    """, (threshold,))
 
     connection.commit()
 
