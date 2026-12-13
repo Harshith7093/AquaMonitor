@@ -19,6 +19,7 @@ def get_db_connection():
     return connection
 
 
+
 @app.route("/")
 def home():
 
@@ -74,6 +75,30 @@ def home():
     """)
     tickets = cursor.fetchall()
 
+    # Calculate today's water consumption
+    cursor.execute("""
+        SELECT COALESCE(SUM(reading_value), 0)
+        FROM readings
+        WHERE reading_date = CURDATE()
+    """)
+    daily_consumption = cursor.fetchone()[0]
+
+    # Calculate this month's water consumption
+    cursor.execute("""
+        SELECT COALESCE(SUM(reading_value), 0)
+        FROM readings
+        WHERE MONTH(reading_date) = MONTH(CURDATE())
+        AND YEAR(reading_date) = YEAR(CURDATE())
+    """)
+    monthly_consumption = cursor.fetchone()[0]
+
+    # Calculate average water consumption
+    cursor.execute("""
+        SELECT COALESCE(AVG(reading_value), 0)
+        FROM readings
+    """)
+    average_consumption = cursor.fetchone()[0]
+
     cursor.close()
     connection.close()
 
@@ -85,8 +110,12 @@ def home():
         readings=readings,
         leak_alerts=leak_alerts,
         threshold=threshold,
-        tickets=tickets
+        tickets=tickets,
+        daily_consumption=daily_consumption,
+        monthly_consumption=monthly_consumption,
+        average_consumption=average_consumption
     )
+
 
 
 @app.route("/add-building", methods=["POST"])

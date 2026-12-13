@@ -631,38 +631,42 @@
         <!-- REPORTS -->
         <section id="reports">
 
-            <h2>Reports and Analysis</h2>
+    <h2>Reports and Analysis</h2>
 
-            <div class="report-cards">
+    <div class="report-cards">
 
-                <div class="card">
-                    <h3>Daily Consumption</h3>
-                    <h2 id="dailyConsumption">0 L</h2>
-                </div>
+        <div class="card">
+            <h3>Daily Consumption</h3>
+            <h2 id="dailyConsumption">{{ daily_consumption }} L</h2>
+        </div>
 
-                <div class="card">
-                    <h3>Monthly Consumption</h3>
-                    <h2 id="monthlyConsumption">0 L</h2>
-                </div>
+        <div class="card">
+            <h3>Monthly Consumption</h3>
+            <h2 id="monthlyConsumption">{{ monthly_consumption  }} L</h2>
+        </div>
 
-                <div class="card">
-                    <h3>Average Consumption</h3>
-                    <h2 id="averageConsumption">0 L</h2>
-                </div>
+        <div class="card">
+            <h3>Average Consumption</h3>
+            <h2 id="averageConsumption">{{ average_consumption }} L</h2>
+        </div>
 
-            </div>
+    </div>
 
-            <h3>Consumption Analysis</h3>
+    <h3>Consumption Analysis</h3>
 
-            <div class="panel">
-                <canvas id="reportChart"></canvas>
-            </div>
+    <div class="panel">
+       <canvas id="reportChart"
+        data-daily="{{ daily_consumption }}"
+        data-monthly="{{ monthly_consumption }}"
+        data-average="{{ average_consumption }}">
+</canvas>
+    </div>
 
-            <button type="button" id="printReport">
-                Print Report
-            </button>
+    <button type="button" id="printReport">
+        Print Report
+    </button>
 
-        </section>
+</section>
 
     </main>
 
@@ -671,7 +675,8 @@
     <footer>
         <p>© 2026 AquaMonitor | Water Meter Reading & Leak Response Manager</p>
     </footer>
-
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="{{ url_for('static', filename='script.js') }}"></script>
 
 </body>
