@@ -60,6 +60,20 @@ def home():
     """)
     leak_alerts = cursor.fetchall()
 
+    # Get the five most recent leak alerts
+    cursor.execute("""
+        SELECT a.alert_id,
+               m.meter_number,
+               a.alert_message,
+               a.alert_date,
+               a.alert_status
+        FROM leak_alerts a
+        JOIN meters m ON a.meter_id = m.meter_id
+        ORDER BY a.alert_id DESC
+        LIMIT 5
+    """)
+    recent_alerts = cursor.fetchall()
+
     # Get saved threshold
     cursor.execute("""
         SELECT threshold_percentage
@@ -92,6 +106,34 @@ def home():
     """)
     monthly_consumption = cursor.fetchone()[0]
 
+    
+    # Calculate total dashboard statistics
+
+    cursor.execute("SELECT COUNT(*) FROM buildings")
+    total_buildings = cursor.fetchone()[0]
+
+    cursor.execute("SELECT COUNT(*) FROM units")
+    total_units = cursor.fetchone()[0]
+
+    cursor.execute("SELECT COUNT(*) FROM meters")
+    total_meters = cursor.fetchone()[0]
+
+    cursor.execute("""
+        SELECT COALESCE(SUM(reading_value), 0)
+        FROM readings
+    """)
+    total_consumption = cursor.fetchone()[0]
+
+    cursor.execute("SELECT COUNT(*) FROM leak_alerts")
+    total_alerts = cursor.fetchone()[0]
+
+    cursor.execute("""
+        SELECT COUNT(*)
+        FROM tickets
+        WHERE ticket_status = 'Open'
+    """)
+    total_tickets = cursor.fetchone()[0]
+
     # Calculate average water consumption
     cursor.execute("""
         SELECT COALESCE(AVG(reading_value), 0)
@@ -111,11 +153,17 @@ def home():
         leak_alerts=leak_alerts,
         threshold=threshold,
         tickets=tickets,
+        total_buildings=total_buildings,
+        total_units=total_units,
+        total_meters=total_meters,
+        total_consumption=total_consumption,
+        total_alerts=total_alerts,
+        total_tickets=total_tickets,
+        recent_alerts=recent_alerts,
         daily_consumption=daily_consumption,
         monthly_consumption=monthly_consumption,
-        average_consumption=average_consumption
-    )
-
+        average_consumption=average_consumption,
+  )
 
 
 @app.route("/add-building", methods=["POST"])

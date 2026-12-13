@@ -44,32 +44,32 @@
 
                 <div class="card">
                     <h3>Total Buildings</h3>
-                    <h2 id="totalBuildings">0</h2>
+                    <h2 id="totalBuildings">{{ total_buildings }}</h2>
                 </div>
 
                 <div class="card">
                     <h3>Total Units</h3>
-                    <h2 id="totalUnits">0</h2>
+                    <h2 id="totalUnits">{{ total_units }}</h2>
                 </div>
 
                 <div class="card">
                     <h3>Total Meters</h3>
-                    <h2 id="totalMeters">0</h2>
+                    <h2 id="totalMeters">{{ total_meters }}</h2>
                 </div>
 
                 <div class="card">
                     <h3>Water Consumption</h3>
-                    <h2 id="totalConsumption">0 L</h2>
+                    <h2 id="totalConsumption">{{ total_consumption }} L</h2>
                 </div>
 
                 <div class="card">
                     <h3>Leak Alerts</h3>
-                    <h2 id="totalAlerts">0</h2>
+                    <h2 id="totalAlerts">{{ total_alerts }}</h2>
                 </div>
 
                 <div class="card">
                     <h3>Open Tickets</h3>
-                    <h2 id="totalTickets">0</h2>
+                    <h2 id="totalTickets">{{ total_tickets }}</h2>
                 </div>
 
             </div>
@@ -84,8 +84,32 @@
                 <div class="panel">
                     <h3>Recent Leak Alerts</h3>
                     <div id="recentAlerts">
-                        <p>No leak alerts available.</p>
-                    </div>
+
+    {% if recent_alerts %}
+
+        {% for alert in recent_alerts %}
+
+            <div class="alert-item">
+
+                <p><strong>Meter:</strong> {{ alert[1] }}</p>
+
+                <p><strong>Message:</strong> {{ alert[2] }}</p>
+
+                <p><strong>Date:</strong> {{ alert[3] }}</p>
+
+                <p><strong>Status:</strong> {{ alert[4] }}</p>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>No leak alerts available.</p>
+
+    {% endif %}
+
+</div>
                 </div>
 
             </div>

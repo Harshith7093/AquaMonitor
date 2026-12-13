@@ -3,7 +3,11 @@
 
 console.log("AquaMonitor JavaScript connected successfully!");
 
-// Reports - Consumption Chart
+
+// ======================================
+// 1. REPORTS - CONSUMPTION CHART
+// ======================================
+
 const reportCanvas = document.getElementById("reportChart");
 
 if (reportCanvas) {
@@ -25,11 +29,7 @@ if (reportCanvas) {
             datasets: [{
                 label: "Water Consumption (Litres)",
 
-                data: [
-                    daily,
-                    monthly,
-                    average
-                ],
+                data: [daily, monthly, average],
 
                 backgroundColor: [
                     "#3498db",
@@ -56,10 +56,72 @@ if (reportCanvas) {
         }
     });
 }
-// Print Report
+
+
+// ======================================
+// 2. DASHBOARD - CONSUMPTION CHART
+// ======================================
+
+const dashboardCanvas = document.getElementById("consumptionChart");
+
+if (dashboardCanvas) {
+
+    new Chart(dashboardCanvas, {
+        type: "bar",
+
+        data: {
+            labels: [
+                "Buildings",
+                "Units",
+                "Meters",
+                "Leak Alerts",
+                "Open Tickets"
+            ],
+
+            datasets: [{
+                label: "Dashboard Statistics",
+
+                data: [
+                    Number(document.getElementById("totalBuildings").textContent),
+                    Number(document.getElementById("totalUnits").textContent),
+                    Number(document.getElementById("totalMeters").textContent),
+                    Number(document.getElementById("totalAlerts").textContent),
+                    Number(document.getElementById("totalTickets").textContent)
+                ],
+
+                backgroundColor: [
+                    "#3498db",
+                    "#2ecc71",
+                    "#f39c12",
+                    "#e74c3c",
+                    "#9b59b6"
+                ],
+
+                borderWidth: 1
+            }]
+        },
+
+        options: {
+            responsive: true,
+
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+
+
+// ======================================
+// 3. PRINT REPORT
+// ======================================
+
 const printButton = document.getElementById("printReport");
 
 if (printButton) {
+
     printButton.addEventListener("click", function () {
         window.print();
     });
