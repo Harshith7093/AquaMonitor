@@ -1,14 +1,9 @@
-
-# Protect database credentials
 .env
 
-# Python temporary files
 __pycache__/
 *.pyc
 
-# Virtual environments
 venv/
 .venv/
 
-# VS Code settings
 .vscode/

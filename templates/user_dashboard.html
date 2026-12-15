@@ -1,0 +1,290 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AquaMonitor - Resident Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="resident-navbar">
+    <div class="resident-brand">AquaMonitor</div>
+
+    <div class="resident-nav-links">
+        <a href="#home">Home</a>
+        <a href="#consumption">Consumption</a>
+        <a href="#readings">Readings</a>
+        <a href="#alerts">Leak Alerts</a>
+        <a href="#requests">My Requests</a>
+        <a href="#report">Report Leak</a>
+    </div>
+
+    <a href="{{ url_for('logout') }}" class="resident-logout">
+        Logout
+    </a>
+</nav>
+
+    <main class="register-container" id="home">
+        <div class="register-card">
+            <h1>AquaMonitor</h1>
+            <p>Resident Dashboard</p>
+
+            <section class="resident-welcome">
+    <h2>Welcome, {{ username }}!</h2>
+    <p>Here's your water usage overview.</p>
+
+    <div class="resident-details">
+        <div>
+            <span>Community</span>
+            <strong>{{ community_name }}</strong>
+        </div>
+
+        <div>
+            <span>Building</span>
+            <strong>{{ building_name }}</strong>
+        </div>
+
+        <div>
+            <span>Flat Number</span>
+            <strong>{{ unit_number }}</strong>
+        </div>
+    </div>
+</section>
+
+            <hr>
+
+            <section class="resident-meter-section">
+    <h2>Water Meter Overview</h2>
+
+    <div class="resident-meter-cards">
+        <div class="resident-meter-card">
+            <span>Meter Number</span>
+            <h3>{{ meter_number }}</h3>
+        </div>
+
+        <div class="resident-meter-card">
+            <span>Latest Meter Reading</span>
+            <h3>{{ latest_reading }} Litres</h3>
+        </div>
+    </div>
+</section>
+
+            <hr>
+
+
+<section class="resident-consumption-section" id="consumption">
+    <h2>Personal Water Consumption</h2>
+
+    <div class="consumption-summary-cards">
+
+        <div class="consumption-card">
+            <span>Daily Consumption</span>
+            <h3>{{ today_consumption }} L</h3>
+        </div>
+
+        <div class="consumption-card">
+            <span>Weekly Consumption</span>
+            <h3>{{ this_week_consumption }} L</h3>
+        </div>
+
+        <div class="consumption-card">
+            <span>Monthly Consumption</span>
+            <h3>{{ this_month_consumption }} L</h3>
+        </div>
+
+    </div>
+</section>
+
+<div class="resident-consumption-tables">
+   <h4>Daily Consumption</h4>
+   <table>
+    <tr>
+        <th>Date</th>
+        <th>Consumption (Litres)</th>
+    </tr>
+    {% for date, amount in daily_totals.items() %}
+    <tr>
+        <td>{{ date }}</td>
+        <td>{{ "%.2f"|format(amount) }}</td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="2">No daily consumption data available.</td>
+    </tr>
+    {% endfor %}
+  </table>
+
+  <h4>Weekly Consumption</h4>
+  <table>
+    <tr>
+        <th>Week</th>
+        <th>Consumption (Litres)</th>
+    </tr>
+    {% for week, amount in weekly_totals.items() %}
+    <tr>
+        <td>{{ week }}</td>
+        <td>{{ "%.2f"|format(amount) }}</td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="2">No weekly consumption data available.</td>
+    </tr>
+    {% endfor %}
+  </table>
+
+  <h4>Monthly Consumption</h4>
+  <table>
+    <tr>
+        <th>Month</th>
+        <th>Consumption (Litres)</th>
+    </tr>
+    {% for month, amount in monthly_totals.items() %}
+    <tr>
+        <td>{{ month }}</td>
+        <td>{{ "%.2f"|format(amount) }}</td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="2">No monthly consumption data available.</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+ <hr>
+<h3 id="readings" class="resident-section-title">Reading History</h3>
+
+<table class="resident-data-table">
+    <thead>
+        <tr>
+            <th>Reading Value (Litres)</th>
+            <th>Reading Date</th>
+            <th>Reading Type</th>
+            <th>Notes</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% if reading_history %}
+            {% for reading in reading_history %}
+            <tr>
+                <td>{{ reading.reading_value }}</td>
+                <td>{{ reading.reading_date }}</td>
+                <td>{{ reading.reading_type }}</td>
+                <td>{{ reading.notes or '-' }}</td>
+            </tr>
+            {% endfor %}
+        {% else %}
+            <tr>
+                <td colspan="4">No readings available yet.</td>
+            </tr>
+        {% endif %}
+    </tbody>
+</table>
+<hr>
+
+<h3 id="alerts" class="resident-section-title">Leak Alerts</h3>
+
+<table class="resident-data-table">
+    <thead>
+        <tr>
+            <th>Alert Description</th>
+            <th>Alert Date</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% if leak_alerts %}
+            {% for alert in leak_alerts %}
+            <tr>
+                <td>{{ alert.alert_message }}</td>
+                <td>{{ alert.alert_date }}</td>
+                <td>{{ alert.alert_status }}</td>
+            </tr>
+            {% endfor %}
+        {% else %}
+            <tr>
+                <td colspan="3">No leak alerts found.</td>
+            </tr>
+        {% endif %}
+    </tbody>
+</table>
+<hr>
+
+
+<h3 id="requests" class="resident-section-title">My Leak Requests</h3>
+
+<table class="resident-data-table">
+    <thead>
+        <tr>
+            <th>Description</th>
+            <th>Date Submitted</th>
+            <th>Status</th>
+            <th>Admin Notes</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% if leak_requests %}
+            {% for request in leak_requests %}
+            <tr>
+                <td>{{ request.issue_description }}</td>
+
+                <td>{{ request.requested_at }}</td>
+
+                <td>
+                    {% if request.request_status == 'Pending' %}
+                        <span style="color: #d97706; font-weight: bold;">
+                            Pending
+                        </span>
+                    {% elif request.request_status == 'Approved' %}
+                        <span style="color: #198754; font-weight: bold;">
+                            Approved
+                        </span>
+                    {% elif request.request_status == 'Rejected' %}
+                        <span style="color: #dc3545; font-weight: bold;">
+                            Rejected
+                        </span>
+                    {% elif request.request_status == 'In Progress' %}
+                        <span style="color: #2563a6; font-weight: bold;">
+                            In Progress
+                        </span>
+                    {% elif request.request_status == 'Resolved' %}
+                        <span style="color: #198754; font-weight: bold;">
+                            Resolved
+                        </span>
+                    {% else %}
+                        {{ request.request_status }}
+                    {% endif %}
+                </td>
+
+                <td>{{ request.admin_notes or 'No notes yet' }}</td>
+            </tr>
+            {% endfor %}
+        {% else %}
+            <tr>
+                <td colspan="4">
+                    You have not submitted any leak requests.
+                </td>
+            </tr>
+        {% endif %}
+    </tbody>
+</table>
+
+            <hr>
+
+            <h3 id="report" class="resident-section-title">Report a Water Leak</h3>
+
+            <form class="resident-report-form" action="{{ url_for('submit_leak_request') }}" method="POST">
+                <label>Describe the problem</label>
+                <textarea name="issue_description" required></textarea>
+
+                <button type="submit">Submit Request</button>
+            </form>
+
+        </div>
+    </main>
+
+</body>
+</html>

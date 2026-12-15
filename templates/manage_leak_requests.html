@@ -1,0 +1,183 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Water Leak Requests</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        h2 {
+            color: #263b59;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background: #eaf0f8;
+        }
+
+        select, textarea {
+            width: 140px;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        textarea {
+            width: 160px;
+            resize: vertical;
+        }
+
+        button {
+            padding: 9px 15px;
+            background: #2563a6;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #194d80;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            text-decoration: none;
+            color: #2563a6;
+        }
+
+        .message {
+            color: #198754;
+        }
+
+        .request-form {
+            display: contents;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Manage Water Leak Requests</h2>
+    <p>Review water leak requests submitted by residents.</p>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    {% if requests %}
+
+    <table>
+        <thead>
+            <tr>
+                <th>Resident</th>
+                <th>Building</th>
+                <th>Flat</th>
+                <th>Meter</th>
+                <th>Issue Description</th>
+                <th>Status</th>
+                <th>Admin Notes</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for item in requests %}
+            <tr>
+                <td>{{ item.resident_name }}</td>
+                <td>{{ item.building_name }}</td>
+                <td>{{ item.unit_number }}</td>
+                <td>{{ item.meter_number }}</td>
+                <td>{{ item.issue_description }}</td>
+
+                <td colspan="3">
+                    <form method="POST"
+                          action="{{ url_for('update_leak_request', request_id=item.request_id) }}">
+
+                        <select name="status" required>
+                            <option value="Pending"
+                                {% if item.request_status == 'Pending' %}selected{% endif %}>
+                                Pending
+                            </option>
+
+                            <option value="Approved"
+                                {% if item.request_status == 'Approved' %}selected{% endif %}>
+                                Approved
+                            </option>
+
+                            <option value="Rejected"
+                                {% if item.request_status == 'Rejected' %}selected{% endif %}>
+                                Rejected
+                            </option>
+
+                            <option value="In Progress"
+                                {% if item.request_status == 'In Progress' %}selected{% endif %}>
+                                In Progress
+                            </option>
+
+                            <option value="Resolved"
+                                {% if item.request_status == 'Resolved' %}selected{% endif %}>
+                                Resolved
+                            </option>
+                        </select>
+
+                        <textarea name="admin_notes"
+                                  rows="3"
+                                  placeholder="Enter admin notes">{{ item.admin_notes or '' }}</textarea>
+
+                        <button type="submit">Update</button>
+
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% else %}
+
+        <p>No water leak requests found.</p>
+
+    {% endif %}
+
+    <a href="{{ url_for('home') }}" class="back">
+        Back to Admin Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

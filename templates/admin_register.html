@@ -1,0 +1,342 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AquaMonitor - Admin Registration</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+            font-family: Arial, sans-serif;
+            background: #f4f8fc;
+        }
+
+        .register-container {
+            width: 100%;
+            max-width: 950px;
+            min-height: 570px;
+            display: flex;
+            background: white;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 15px 45px rgba(20, 60, 100, 0.12);
+        }
+
+       
+        .brand-section {
+            width: 38%;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 35px;
+            background: linear-gradient(160deg, #eaf6ff, #d7efff);
+            overflow: hidden;
+        }
+
+        .brand-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .brand-logo {
+            font-size: 65px;
+            margin-bottom: 12px;
+        }
+
+        .brand-section h1 {
+            margin: 0;
+            color: #07558b;
+            font-size: 30px;
+        }
+
+        .brand-section p {
+            max-width: 230px;
+            margin: 18px auto 0;
+            color: #315d7c;
+            font-size: 15px;
+            line-height: 1.7;
+        }
+
+        .water-wave {
+            position: absolute;
+            bottom: -65px;
+            left: -30px;
+            width: 130%;
+            height: 155px;
+            background: linear-gradient(135deg, #168bd0, #07558b);
+            border-radius: 50% 50% 0 0;
+            transform: rotate(-7deg);
+        }
+
+        .water-wave::before {
+            content: "";
+            position: absolute;
+            top: -24px;
+            left: -10px;
+            width: 110%;
+            height: 70px;
+            border-radius: 50%;
+            background: rgba(69, 177, 231, 0.5);
+        }
+
+        
+        .form-section {
+            width: 62%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 35px 50px;
+        }
+
+        .register-form-container {
+            width: 100%;
+            max-width: 390px;
+        }
+
+        .register-form-container h2 {
+            margin: 0 0 8px;
+            color: #153b5c;
+            font-size: 25px;
+        }
+
+        .subtitle {
+            margin: 0 0 22px;
+            color: #7b8b9a;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .register-form {
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+        }
+
+        .register-form label {
+            display: block;
+            margin-bottom: 7px;
+            color: #34536d;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .register-form input {
+            display: block;
+            width: 100%;
+            height: 42px;
+            padding: 0 12px;
+            border: 1px solid #d7e3ed;
+            border-radius: 8px;
+            outline: none;
+            background: #f9fcff;
+            color: #24445e;
+            font-size: 13px;
+        }
+
+        .register-form input:focus {
+            border-color: #168bd0;
+            box-shadow: 0 0 0 3px rgba(22, 139, 208, 0.1);
+        }
+
+        .register-form input::placeholder {
+            color: #9aabba;
+        }
+
+        .register-button {
+            height: 44px;
+            margin-top: 5px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #0879bd, #07558b);
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .register-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 16px rgba(7, 85, 139, 0.2);
+        }
+
+        .register-message {
+            padding: 9px;
+            border-radius: 7px;
+            background: #fff0f0;
+            color: #bd3030;
+            font-size: 13px;
+        }
+
+        .login-link {
+            margin-top: 20px;
+            text-align: center;
+            color: #718397;
+            font-size: 12px;
+        }
+
+        .login-link a {
+            color: #0879bd;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 15px;
+            }
+
+            .register-container {
+                flex-direction: column;
+                max-width: 430px;
+            }
+
+            .brand-section {
+                width: 100%;
+                min-height: 200px;
+                padding: 22px;
+            }
+
+            .brand-logo {
+                font-size: 43px;
+            }
+
+            .brand-section h1 {
+                font-size: 25px;
+            }
+
+            .brand-section p {
+                margin-top: 8px;
+                font-size: 13px;
+            }
+
+            .water-wave {
+                bottom: -115px;
+            }
+
+            .form-section {
+                width: 100%;
+                padding: 30px 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="register-container">
+
+        <section class="brand-section">
+            <div class="brand-content">
+                <div class="brand-logo">💧</div>
+                <h1>AquaMonitor</h1>
+                <p>Manage your community.<br>Monitor water usage.<br>Build a smarter future.</p>
+            </div>
+
+            <div class="water-wave"></div>
+        </section>
+
+        <section class="form-section">
+            <div class="register-form-container">
+
+                <h2>Admin Registration</h2>
+                <p class="subtitle">
+                    Register your community and administrator account.
+                </p>
+
+                {% with messages = get_flashed_messages() %}
+                    {% if messages %}
+                        {% for message in messages %}
+                            <p class="register-message">{{ message }}</p>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <form class="register-form"
+                      method="POST"
+                      action="{{ url_for('admin_register') }}">
+
+                    <div>
+                        <label>Community Name</label>
+                        <input type="text"
+                               name="community_name"
+                               placeholder="Enter community name"
+                               required>
+                    </div>
+
+                    <div>
+                        <label>Community Address</label>
+                        <input type="text"
+                               name="community_address"
+                               placeholder="Enter community address"
+                               required>
+                    </div>
+
+                    <div>
+                        <label>Admin Username</label>
+                        <input type="text"
+                               name="username"
+                               placeholder="Choose an admin username"
+                               required>
+                    </div>
+
+                    <div>
+                        <label>Password</label>
+                        <input type="password"
+                               name="password"
+                               placeholder="Create a password"
+                               required>
+                    </div>
+
+                    <div>
+                        <label>Confirm Password</label>
+                        <input type="password"
+                               name="confirm_password"
+                               placeholder="Re-enter your password"
+                               required>
+                    </div>
+
+                    <div>
+                        <label>Admin Setup Code</label>
+                        <input type="password"
+                               name="setup_code"
+                               placeholder="Enter admin setup code"
+                               required>
+                    </div>
+
+                    <button type="submit" class="register-button">
+                        Register as Admin
+                    </button>
+
+                </form>
+
+                <p class="login-link">
+                    Already have an account?
+                    <a href="{{ url_for('login') }}">Back to Login</a>
+                </p>
+
+            </div>
+        </section>
+
+    </main>
+
+</body>
+</html>
