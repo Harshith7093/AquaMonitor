@@ -153,7 +153,7 @@ Install the following software:
 ### Step 1: Clone the Repository
 
 ```bash
-git clone https://github.com/Harshith7093/AquaMonitor-Project.git
+git clone https://github.com/Harshith7093/AquaMonitor.git
 ```
 
 Navigate into the project folder:
@@ -193,6 +193,7 @@ CREATE DATABASE aquamonitor;
 ```
 
 Then select `aquamonitor` as the default target schema before importing.
+The SQL file contains the database structure only. Sample records are not included.
 
 ### Step 4: Configure Environment Variables
 
@@ -251,7 +252,7 @@ This approach helps identify unusually high water consumption between readings.
 
 GitHub Repository:
 
-https://github.com/Harshith7093/AquaMonitor-Project
+https://github.com/Harshith7093/AquaMonitor
 
 ---
 
