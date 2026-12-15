@@ -74,3 +74,4 @@ The project uses MySQL to store:
 ## Project Status
 
 Under Development.
+Will be developed soon
